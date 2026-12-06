@@ -79,3 +79,23 @@ def combine_forecast_data(weather_records, air_records):
         combined_records.append(record)
 
     return combined_records
+
+def transform_historical_data(data):
+
+    hourly = data["hourly"]
+
+    records = []
+
+    for i in range(len(hourly["time"])):
+
+        record = {
+            "observed_at": hourly["time"][i],
+            "temperature_c": hourly["temperature_2m"][i],
+            "humidity_pct": hourly["relative_humidity_2m"][i],
+            "precipitation_mm": hourly["precipitation"][i],
+            "wind_speed_kmh": hourly["wind_speed_10m"][i]
+        }
+
+        records.append(record)
+
+    return records

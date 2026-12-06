@@ -1,6 +1,6 @@
 from apscheduler.schedulers.blocking import BlockingScheduler
 from pipeline.main_pipeline import run_pipeline
-
+from datetime import datetime, timedelta
 # Create scheduler
 scheduler = BlockingScheduler(
     timezone="Asia/Kolkata"
@@ -18,15 +18,23 @@ scheduler.add_job(
 
 if __name__ == "__main__":
 
-    print("Starting Weather and Air Quality Scheduler...")
+    print("\n========================================")
+    print("   WEATHERIQ SCHEDULER STARTING")
+    print("========================================")
 
-    # Run pipeline once when scheduler starts
+    print("Running initial ETL pipeline...")
+
     run_pipeline()
 
-    print("Next execution will happen after one hour.")
+    next_execution = datetime.now() + timedelta(hours=1)
+
+    print("\nInitial pipeline completed successfully.")
+    print("Scheduler Status: RUNNING")
+    print("Next Execution:", next_execution.strftime("%d-%m-%Y %I:%M:%S %p"))
+    print("Execution Frequency: Every 1 Hour")
 
     try:
         scheduler.start()
 
     except (KeyboardInterrupt, SystemExit):
-        print("Scheduler stopped.")
+        print("\nWeatherIQ Scheduler stopped.")
