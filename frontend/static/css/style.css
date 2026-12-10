@@ -1020,3 +1020,14 @@ a {
 .export-controls button:hover {
     background: #1d4ed8;
 }
+
+.reliability-note {
+    margin-top: 15px;
+    padding: 12px;
+    background: #1e293b;
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    color: #94a3b8;
+    font-size: 12px;
+    line-height: 1.6;
+}

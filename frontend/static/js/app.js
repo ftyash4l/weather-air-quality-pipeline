@@ -1460,7 +1460,10 @@ async function fetchMapData(latitude, longitude, pinned) {
 
     const loading = getElement("map-loading");
 
+// Show loading indicator only when user pins a location.
+    if (pinned) {
     loading.style.display = "block";
+    }
 
     try {
 
