@@ -73,6 +73,10 @@
                 <span>Reliability</span>
             </a>
 
+        <a href="#prediction-2027-section" class="menu-item">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>
+                <span>Predictions</span>
+            </a>
         </div>
 
         <div class="sidebar-footer">
@@ -120,11 +124,13 @@
 
                 <i class="fa-solid fa-location-dot"></i>
 
-                <input
-                    type="text"
-                    id="location-search"
-                    placeholder="Search city or location..."
-                >
+<select id="location-search" style="flex: 1; background: transparent; border: none; color: #ffffff; font-size: 0.95rem; outline: none; cursor: pointer;">
+                <option value="Navi Mumbai" style="background: #0f172a; color: #fff;">Navi Mumbai</option>
+                <option value="Delhi" style="background: #0f172a; color: #fff;">Delhi</option>
+                <option value="Bengaluru" style="background: #0f172a; color: #fff;">Bengaluru</option>
+                <option value="Chennai" style="background: #0f172a; color: #fff;">Chennai</option>
+                <option value="Kolkata" style="background: #0f172a; color: #fff;">Kolkata</option>
+            </select>
 
                 <button id="search-btn">Search</button>
 
@@ -306,6 +312,68 @@
 
         </section>
 
+        <!-- Sunrise/Sunset & Lifestyle Indices -->
+<section style="margin-top: 24px; margin-bottom: 32px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+
+  <!-- Sunrise & Sunset Card -->
+  <div style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 20px;">
+    <h3 style="margin: 0 0 12px 0; color: #ffffff; font-size: 1rem;">Sunrise &amp; Sunset</h3>
+    <svg viewBox="0 0 300 120" style="width: 100%; height: 110px; overflow: visible;">
+      <!-- Dashed baseline -->
+      <line x1="20" y1="95" x2="280" y2="95" stroke="#334155" stroke-width="1" stroke-dasharray="4 4"/>
+      <!-- Sun arc -->
+      <path d="M 20 95 Q 150 -10 280 95" fill="none" stroke="#38bdf8" stroke-width="2.5" opacity="0.35"/>
+      <!-- Progress arc (updated by JS) -->
+      <path id="sunProgressArc" d="M 20 95 Q 150 -10 280 95" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="300" stroke-dashoffset="150"/>
+      <!-- Sun dot -->
+      <circle id="sunDot" cx="150" cy="42" r="7" fill="#facc15" stroke="#fef08a" stroke-width="3"/>
+    </svg>
+    <div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 0.9rem;">
+      <div>
+        <div style="color: #94a3b8; font-size: 0.78rem;">Sunrise</div>
+        <div id="sunriseTime" style="color: #fff; font-weight: 600;">07:13 AM</div>
+      </div>
+      <div style="text-align: right;">
+        <div style="color: #94a3b8; font-size: 0.78rem;">Sunset</div>
+        <div id="sunsetTime" style="color: #fff; font-weight: 600;">06:11 PM</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lifestyle & Activity Indices Grid -->
+  <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+    <div class="activity-card" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; text-align: center;">
+      <i class="fa-solid fa-person-biking" style="color: #38bdf8; font-size: 1.2rem; margin-bottom: 6px;"></i>
+      <div style="color: #e2e8f0; font-size: 0.85rem;">Outdoor Activities</div>
+      <div id="idxOutdoor" style="color: #94a3b8; font-weight: 600; margin-top: 4px;">--</div>
+    </div>
+    <div class="activity-card" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; text-align: center;">
+      <i class="fa-solid fa-moon" style="color: #a78bfa; font-size: 1.2rem; margin-bottom: 6px;"></i>
+      <div style="color: #e2e8f0; font-size: 0.85rem;">Stargazing</div>
+      <div id="idxStargazing" style="color: #94a3b8; font-weight: 600; margin-top: 4px;">--</div>
+    </div>
+    <div class="activity-card" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; text-align: center;">
+      <i class="fa-solid fa-fish" style="color: #34d399; font-size: 1.2rem; margin-bottom: 6px;"></i>
+      <div style="color: #e2e8f0; font-size: 0.85rem;">Fishing</div>
+      <div id="idxFishing" style="color: #94a3b8; font-weight: 600; margin-top: 4px;">--</div>
+    </div>
+    <div class="activity-card" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; text-align: center;">
+      <i class="fa-solid fa-sailboat" style="color: #60a5fa; font-size: 1.2rem; margin-bottom: 6px;"></i>
+      <div style="color: #e2e8f0; font-size: 0.85rem;">Sailing</div>
+      <div id="idxSailing" style="color: #94a3b8; font-weight: 600; margin-top: 4px;">--</div>
+    </div>
+    <div class="activity-card" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; text-align: center;">
+      <i class="fa-solid fa-capsules" style="color: #f472b6; font-size: 1.2rem; margin-bottom: 6px;"></i>
+      <div style="color: #e2e8f0; font-size: 0.85rem;">Cold Risk</div>
+      <div id="idxCold" style="color: #94a3b8; font-weight: 600; margin-top: 4px;">--</div>
+    </div>
+    <div class="activity-card" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 14px; text-align: center;">
+      <i class="fa-solid fa-mosquito" style="color: #fbbf24; font-size: 1.2rem; margin-bottom: 6px;"></i>
+      <div style="color: #e2e8f0; font-size: 0.85rem;">Mosquito Activity</div>
+      <div id="idxMosquito" style="color: #94a3b8; font-weight: 600; margin-top: 4px;">--</div>
+    </div>
+  </div>
+</section>
 
         <!-- INTERACTIVE MAP -->
 
@@ -585,7 +653,7 @@
 </p>
 <!-- DATA EXPORT -->
 
-<section class="section-block" id="export-section">
+<section class="section-block" id="export-section" style="margin-top: 32px;"></section>
 
     <div class="section-heading">
         <div>
@@ -621,6 +689,28 @@
     </div>
 
 </section>
+       
+<!-- 2027 SEASONAL TEMPERATURE FORECAST -->
+        <section id="prediction-2027-section" class="forecast-2027-card" style="background: #0f172a; border: 1px solid #1e293b; border-radius: 12px; padding: 20px; margin-top: 24px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px;">
+            <div>
+              <h3 style="margin: 0; color: #ffffff;">2027 Seasonal Temperature Forecast</h3>
+              <p style="margin: 6px 0 0 0; font-size: 0.85rem; color: #1DB954; background: rgba(29, 185, 84, 0.12); display: inline-block; padding: 4px 10px; border-radius: 999px;">
+                Meta Prophet Model • Trained on 2024–2026 ERA5 Data
+              </p>
+            </div>
+            <select id="forecastCitySelect" style="padding: 6px 12px; border-radius: 8px; background: #1e293b; color: #ffffff; border: 1px solid #334155; cursor: pointer;">
+              <option value="Navi Mumbai">Navi Mumbai</option>
+              <option value="Delhi">Delhi</option>
+              <option value="Bengaluru">Bengaluru</option>
+              <option value="Chennai">Chennai</option>
+              <option value="Kolkata">Kolkata</option>
+            </select>
+          </div>
+          <div style="position: relative; height: 320px; width: 100%;">
+            <canvas id="forecast2027Chart"></canvas>
+          </div>
+        </section>
 
         <!-- FOOTER -->
 

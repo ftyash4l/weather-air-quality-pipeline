@@ -245,6 +245,17 @@ function displayWeather(data) {
         "Updated: " + now.toLocaleTimeString();
 
     displayInsights(data.insights);
+
+    if (typeof updateActivityIndices === "function") {
+        updateActivityIndices({
+            temp: weather.temperature_2m,
+            humidity: weather.relative_humidity_2m,
+            wind: weather.wind_speed_10m,
+            rain: weather.precipitation,
+            aqi: air.us_aqi
+        });
+    }
+
 }
 
 
@@ -1659,3 +1670,241 @@ function exportData(type) {
     window.location.href = url;
 
 }
+
+let forecast2027ChartInstance = null;
+
+async function loadForecast2027Chart(city) {
+  try {
+    const response = await fetch(`/api/forecast-2027/${encodeURIComponent(city)}`);
+    const data = await response.json();
+
+    if (!data || data.length === 0) {
+      console.warn(`No 2027 forecast data found for ${city}`);
+      return;
+    }
+
+    const labels = data.map(row => row.date);
+    const predicted = data.map(row => row.predicted_temp);
+    const lowerBound = data.map(row => row.lower_bound);
+    const upperBound = data.map(row => row.upper_bound);
+
+    const ctx = document.getElementById("forecast2027Chart").getContext("2d");
+    
+    // Destroy previous chart instance when switching cities
+    if (forecast2027ChartInstance) {
+      forecast2027ChartInstance.destroy();
+    }
+
+    forecast2027ChartInstance = new Chart(ctx, {
+      type: "line",
+      data: {
+        labels: labels,
+        datasets: [
+          {
+            label: "Lower Bound (°C)",
+            data: lowerBound,
+            borderColor: "rgba(30, 215, 96, 0.25)",
+            borderDash: [4, 4],
+            borderWidth: 1,
+            pointRadius: 0,
+            fill: false,
+            tension: 0.3
+          },
+          {
+            label: "Upper Bound (°C)",
+            data: upperBound,
+            borderColor: "rgba(30, 215, 96, 0.25)",
+            backgroundColor: "rgba(30, 215, 96, 0.14)", // Shaded confidence band
+            borderDash: [4, 4],
+            borderWidth: 1,
+            pointRadius: 0,
+            fill: "-1", // Fills down to the previous dataset (Lower Bound)
+            tension: 0.3
+          },
+          {
+            label: "Predicted Temp (°C)",
+            data: predicted,
+            borderColor: "#1DB954",
+            borderWidth: 2,
+            pointRadius: 0,
+            fill: false,
+            tension: 0.3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        interaction: {
+          mode: "index",
+          intersect: false
+        },
+        plugins: {
+          legend: {
+            labels: { color: "#e0e0e0" }
+          },
+          tooltip: {
+            callbacks: {
+              label: (context) => `${context.dataset.label}: ${context.parsed.y.toFixed(1)}°C`
+            }
+          }
+        },
+        scales: {
+          x: {
+            ticks: {
+              color: "#a0a0a0",
+              maxTicksLimit: 12 // Shows roughly one label per month
+            },
+            grid: { color: "rgba(255,255,255,0.06)" }
+          },
+          y: {
+            ticks: {
+              color: "#a0a0a0",
+              callback: (val) => `${val}°C`
+            },
+            grid: { color: "rgba(255,255,255,0.06)" }
+          }
+        }
+      }
+    });
+  } catch (err) {
+    console.error("Error loading 2027 forecast:", err);
+  }
+}
+
+function updateActivityIndices({ temp = 30, humidity = 30, wind = 7, rain = 0, aqi = 150 }) {
+  const set = (id, label, color) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = label;
+    el.style.color = color;
+  };
+
+  // Outdoor activities
+  if (aqi > 150 || rain > 2) set("idxOutdoor", "Poor", "#f87171");
+  else if (aqi > 100 || temp > 35) set("idxOutdoor", "Fair", "#fbbf24");
+  else set("idxOutdoor", "Good", "#34d399");
+
+  // Stargazing
+  if (aqi > 120 || rain > 0) set("idxStargazing", "Poor", "#f87171");
+  else set("idxStargazing", "Good", "#34d399");
+
+  // Fishing
+  if (wind > 20 || rain > 2) set("idxFishing", "Poor", "#f87171");
+  else if (wind > 12) set("idxFishing", "Fair", "#fbbf24");
+  else set("idxFishing", "Good", "#34d399");
+
+  // Sailing
+  if (wind > 25 || rain > 3) set("idxSailing", "Poor", "#f87171");
+  else if (wind >= 8 && wind <= 20) set("idxSailing", "Good", "#34d399");
+  else set("idxSailing", "Fair", "#fbbf24");
+
+  // Cold risk
+  if (temp < 20 && humidity > 65) set("idxCold", "Likely", "#f87171");
+  else if (temp < 24) set("idxCold", "Moderate", "#fbbf24");
+  else set("idxCold", "Unlikely", "#34d399");
+
+  // Mosquito activity
+  if (temp >= 24 && humidity >= 65) set("idxMosquito", "High", "#f87171");
+  else if (temp >= 20 && humidity >= 45) set("idxMosquito", "Moderate", "#fbbf24");
+  else set("idxMosquito", "Low", "#34d399");
+}
+
+function updateSunArc(sunriseStr = "07:13", sunsetStr = "18:11") {
+  const toMin = (t) => {
+    const [h, m] = t.split(":").map(Number);
+    return h * 60 + m;
+  };
+  const now = new Date();
+  const cur = now.getHours() * 60 + now.getMinutes();
+  const start = toMin(sunriseStr);
+  const end = toMin(sunsetStr);
+  const p = Math.max(0, Math.min(1, (cur - start) / (end - start)));
+
+  // Quadratic bezier point along M(20,95) Q(150,-10) (280,95)
+  const t = p;
+  const x = (1 - t) * (1 - t) * 20 + 2 * (1 - t) * t * 150 + t * t * 280;
+  const y = (1 - t) * (1 - t) * 95 + 2 * (1 - t) * t * -10 + t * t * 95;
+
+  const dot = document.getElementById("sunDot");
+  const arc = document.getElementById("sunProgressArc");
+  if (dot) { dot.setAttribute("cx", x); dot.setAttribute("cy", y); }
+  if (arc) { arc.setAttribute("stroke-dashoffset", 300 * (1 - p)); }
+}
+
+const cityCoords = {
+  "Navi Mumbai": { lat: 19.0330, lon: 73.0297 },
+  "Delhi":       { lat: 28.6139, lon: 77.2090 },
+  "Bengaluru":   { lat: 12.9716, lon: 77.5946 },
+  "Chennai":     { lat: 13.0827, lon: 80.2707 },
+  "Kolkata":     { lat: 22.5726, lon: 88.3639 }
+};
+
+function formatTime12h(time24) {
+  const [hStr, mStr] = time24.split(":");
+  let h = parseInt(hStr, 10);
+  const ampm = h >= 12 ? "PM" : "AM";
+  h = h % 12 || 12;
+  return `${String(h).padStart(2, "0")}:${mStr} ${ampm}`;
+}
+
+async function fetchSunriseSunset(city) {
+  const coords = cityCoords[city];
+  if (!coords) return;
+
+  try {
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${coords.lat}&longitude=${coords.lon}&daily=sunrise,sunset&timezone=Asia%2FKolkata`;
+    const res = await fetch(url);
+    const json = await res.json();
+
+    const sunrise24 = json.daily.sunrise[0].split("T")[1].slice(0, 5);
+    const sunset24  = json.daily.sunset[0].split("T")[1].slice(0, 5);
+
+    const srEl = document.getElementById("sunriseTime");
+    const ssEl = document.getElementById("sunsetTime");
+    if (srEl) srEl.textContent = formatTime12h(sunrise24);
+    if (ssEl) ssEl.textContent = formatTime12h(sunset24);
+
+    updateSunArc(sunrise24, sunset24);
+  } catch (err) {
+    console.error("Failed to fetch sunrise/sunset:", err);
+  }
+}
+
+// Single combined startup block
+document.addEventListener("DOMContentLoaded", () => {
+  // 1. Live Sunrise & Sunset (top dropdown + Search button)
+  const cityDropdown = document.getElementById("location-search");
+  const searchBtn = document.getElementById("search-btn");
+
+  if (cityDropdown) {
+    fetchSunriseSunset(cityDropdown.value);
+    cityDropdown.addEventListener("change", (e) => {
+      fetchSunriseSunset(e.target.value);
+    });
+  }
+
+  if (searchBtn && cityDropdown) {
+    searchBtn.addEventListener("click", () => {
+      fetchSunriseSunset(cityDropdown.value);
+    });
+  }
+
+  // 2. 2027 Seasonal Forecast Chart (bottom dropdown)
+  const citySelect = document.getElementById("forecastCitySelect");
+  if (citySelect) {
+    loadForecast2027Chart(citySelect.value);
+    citySelect.addEventListener("change", (e) => {
+      loadForecast2027Chart(e.target.value);
+    });
+  }
+});
+
+// 3. Highlight active sidebar item on click
+  const menuItems = document.querySelectorAll(".sidebar-menu .menu-item");
+  menuItems.forEach((item) => {
+    item.addEventListener("click", () => {
+      menuItems.forEach((el) => el.classList.remove("active"));
+      item.classList.add("active");
+    });
+  });

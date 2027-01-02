@@ -377,9 +377,37 @@ def export_weather(city_id):
 @app.route("/api/export/air-quality/<int:city_id>")
 def export_air_quality(city_id):
     return export_air_quality_csv(city_id)
+
+from flask import jsonify
+
+@app.route("/api/forecast-2027/<city>")
+def get_forecast_2027(city):
+    conn = get_db_connection()  # Replace with your existing DB connection function
+    cursor = conn.cursor(dictionary=True)
+
+    query = """
+        SELECT 
+            DATE_FORMAT(forecast_date, '%Y-%m-%d') AS date,
+            predicted_temp,
+            lower_bound,
+            upper_bound
+        FROM yearly_forecasts_2027
+        WHERE city = %s
+        ORDER BY forecast_date ASC
+    """
+    cursor.execute(query, (city,))
+    rows = cursor.fetchall()
+
+    cursor.close()
+    conn.close()
+    return jsonify(rows)
+
+
 # -----------------------------------
 # RUN FLASK SERVER
 # -----------------------------------
+
+
 
 if __name__ == "__main__":
 
