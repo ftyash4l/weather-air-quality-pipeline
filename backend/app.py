@@ -33,28 +33,24 @@ CORS(app)
 # -----------------------------------
 # HOME
 # -----------------------------------
+import os
+from flask import Flask, render_template, jsonify
+
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "frontend", "templates"),
+    static_folder=os.path.join(BASE_DIR, "frontend", "static"),
+)
 
 @app.route("/")
 def home():
+    return render_template("index.html")
 
-    return jsonify({
-        "message": "Weather and Air Quality Pipeline API",
-        "status": "Running"
-    })
-
-
-# -----------------------------------
-# HEALTH CHECK
-# -----------------------------------
-
+# Keep the status check on a separate route if you want
 @app.route("/api/health")
 def health():
-
-    return jsonify({
-        "status": "healthy"
-    })
-
-
+    return jsonify({"message": "Weather and Air Quality Pipeline API", "status": "Running"})
 # -----------------------------------
 # DASHBOARD
 # -----------------------------------
